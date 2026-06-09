@@ -1,0 +1,360 @@
+# Movie Ticket Booking System
+
+## Project Overview
+
+The Movie Ticket Booking System is a FastAPI-based backend application that allows administrators to manage movies, theaters, and shows, while customers can browse available movies, book tickets, view booking history, and cancel bookings.
+
+The system implements JWT Authentication, Role-Based Access Control, Pagination, Search Functionality, Business Rule Validations, and SQL Reporting APIs.
+
+---
+
+## Tech Stack
+
+* Python 3.x
+* FastAPI
+* SQLAlchemy ORM
+* Pydantic
+* MySQL / SQLite
+* JWT Authentication
+* Uvicorn
+
+---
+
+## Features
+
+### Authentication
+
+* User Registration
+* User Login
+* JWT Token Generation
+* Role-Based Authorization
+
+### Roles
+
+#### Admin
+
+* Add Movie
+* View Movies
+* Update Movie
+* Delete Movie
+* Add Theater
+* View Theaters
+* Update Theater
+* Delete Theater
+* Create Show
+* View Shows
+* Update Show Timing
+* Delete Show
+* View Reports
+
+#### Customer
+
+* Register
+* Login
+* View Movies
+* Search Movies by Genre
+* Search Movies by Language
+* View Theaters
+* View Shows
+* View Available Seats
+* Book Tickets
+* Cancel Own Tickets
+* View Booking History
+
+---
+
+## Database Design
+
+### Users
+
+| Column     | Type     |
+| ---------- | -------- |
+| id         | Integer  |
+| username   | String   |
+| email      | String   |
+| password   | String   |
+| role       | String   |
+| created_at | DateTime |
+
+### Movies
+
+| Column     | Type     |
+| ---------- | -------- |
+| id         | Integer  |
+| title      | String   |
+| genre      | String   |
+| language   | String   |
+| duration   | Integer  |
+| created_at | DateTime |
+| updated_at | DateTime |
+
+### Theaters
+
+| Column       | Type     |
+| ------------ | -------- |
+| id           | Integer  |
+| theater_name | String   |
+| location     | String   |
+| total_seats  | Integer  |
+| created_at   | DateTime |
+| updated_at   | DateTime |
+
+### Shows
+
+| Column          | Type     |
+| --------------- | -------- |
+| id              | Integer  |
+| movie_id        | Integer  |
+| theater_id      | Integer  |
+| show_time       | DateTime |
+| ticket_price    | Float    |
+| available_seats | Integer  |
+| created_at      | DateTime |
+
+### Bookings
+
+| Column       | Type     |
+| ------------ | -------- |
+| id           | Integer  |
+| user_id      | Integer  |
+| show_id      | Integer  |
+| seat_number  | String   |
+| booking_time | DateTime |
+| status       | String   |
+
+---
+
+## Business Rules
+
+* Prevent duplicate seat bookings.
+* Show must exist before booking.
+* Cannot book tickets for past shows.
+* Available seats decrease after booking.
+* Available seats increase after cancellation.
+* Customer can cancel only their own bookings.
+* Cannot delete theater if shows exist.
+* Cannot delete show if bookings exist.
+* Movie and Theater must exist before creating a show.
+
+---
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint  |
+| ------ | --------- |
+| POST   | /register |
+| POST   | /login    |
+
+### Movies
+
+| Method | Endpoint                    |
+| ------ | --------------------------- |
+| POST   | /movies                     |
+| GET    | /movies                     |
+| GET    | /movies/{movie_id}          |
+| GET    | /movies/genre/{genre}       |
+| GET    | /movies/language/{language} |
+| PUT    | /movies/{movie_id}          |
+| DELETE | /movies/{movie_id}          |
+
+### Theaters
+
+| Method | Endpoint                      |
+| ------ | ----------------------------- |
+| POST   | /theaters                     |
+| GET    | /theaters                     |
+| GET    | /theaters/{theater_id}        |
+| GET    | /theaters/location/{location} |
+| PUT    | /theaters/{theater_id}        |
+| DELETE | /theaters/{theater_id}        |
+
+### Shows
+
+| Method | Endpoint                |
+| ------ | ----------------------- |
+| POST   | /shows                  |
+| GET    | /shows                  |
+| GET    | /shows/{show_id}        |
+| GET    | /shows/movie/{movie_id} |
+| PUT    | /shows/{show_id}        |
+| DELETE | /shows/{show_id}        |
+
+### Bookings
+
+| Method | Endpoint                         |
+| ------ | -------------------------------- |
+| POST   | /bookings                        |
+| PUT    | /bookings/{booking_id}/cancel    |
+| GET    | /my-bookings                     |
+| GET    | /shows/{show_id}/available-seats |
+
+### Reports
+
+| Method | Endpoint                       |
+| ------ | ------------------------------ |
+| GET    | /reports/most-booked-movie     |
+| GET    | /reports/revenue-by-movie      |
+| GET    | /reports/fully-booked-shows    |
+| GET    | /reports/top-customers         |
+| GET    | /reports/daily-bookings        |
+| GET    | /reports/daily-revenue         |
+| GET    | /reports/movie-rankings        |
+| GET    | /reports/highest-revenue-movie |
+| GET    | /reports/show-wise-revenue     |
+
+---
+
+## SQL Reports
+
+### Find Most Booked Movie
+
+Returns the movie with the highest number of ticket bookings.
+
+### Revenue by Movie
+
+Calculates total revenue generated by each movie.
+
+### Fully Booked Shows
+
+Lists shows where available seats are zero.
+
+### Top 5 Customers
+
+Returns customers with the highest number of bookings.
+
+### Daily Booking Report
+
+Displays booking counts grouped by date.
+
+### Movie Ranking
+
+Ranks movies based on ticket sales using SQL Window Functions.
+
+---
+
+## Pagination
+
+Implemented for:
+
+* View Movies
+* View Theaters
+* View Shows
+
+Example:
+
+```http
+GET /movies?skip=0&limit=10
+```
+
+---
+
+## Search Functionality
+
+### Search Movies by Genre
+
+```http
+GET /movies/genre/Action
+```
+
+### Search Movies by Language
+
+```http
+GET /movies/language/Tamil
+```
+
+### Search Theaters by Location
+
+```http
+GET /theaters/location/Madurai
+```
+
+---
+
+## JWT Authentication
+
+Login generates a JWT access token.
+
+Example Response:
+
+```json
+{
+    "access_token": "your_token_here",
+    "token_type": "bearer"
+}
+```
+
+Use token in Authorization Header:
+
+```text
+Bearer your_token_here
+```
+
+---
+
+## Running the Project
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure Environment Variables
+
+Create a .env file:
+
+```env
+DATABASE_URL=mysql+pymysql://root:password@localhost/movie_booking_db
+SECRET_KEY=your_secret_key
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
+
+### Run Application
+
+```bash
+uvicorn app.main:app --reload
+```
+
+---
+
+## Swagger Documentation
+
+FastAPI automatically generates Swagger UI.
+
+Open:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## Project Structure
+
+```text
+app/
+│
+├── db.py
+├── models.py
+├── schemas.py
+├── auth.py
+│
+├── routes/
+│   ├── user_routes.py
+│   ├── movie_routes.py
+│   ├── theater_routes.py
+│   ├── show_routes.py
+│   ├── booking_routes.py
+│   └── report_routes.py
+│
+├── main.py
+│
+.env
+requirements.txt
+README.md
+```
+
+
